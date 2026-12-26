@@ -13,6 +13,8 @@ The package has two nodes:
 
 **Self-hosted n8n:** open **Settings > Community nodes**, select **Install**, and enter `n8n-nodes-renderly`. The [n8n installation guide](https://docs.n8n.io/integrations/community-nodes/installation-and-management) has the other methods.
 
+From version 3.0, n8n turns community nodes from npm off by default. If you do not see **Install**, set the environment variable `N8N_UNVERIFIED_PACKAGES_ENABLED=true` and restart n8n.
+
 **n8n Cloud:** n8n Cloud installs only the community nodes that n8n has verified. If you do not find Renderly in the nodes panel, call the [Renderly API](https://renderly.video/docs) with the HTTP Request node.
 
 ## Credentials
