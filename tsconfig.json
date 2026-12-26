@@ -2,10 +2,10 @@
   "compilerOptions": {
     "strict": true,
     "module": "commonjs",
+    "moduleResolution": "node",
     "target": "es2020",
     "lib": ["es2020"],
     "declaration": true,
-    "moduleResolution": "node",
     "outDir": "./dist",
     "rootDir": "./",
     "esModuleInterop": true,
@@ -13,13 +13,5 @@
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true
   },
-  "include": [
-    "credentials/**/*.ts",
-    "nodes/**/*.ts",
-    "index.ts"
-  ],
-  "exclude": [
-    "node_modules",
-    "dist"
-  ]
+  "include": ["credentials/**/*", "nodes/**/*", "nodes/**/*.json"]
 }

@@ -1,0 +1,19 @@
+{
+  "node": "n8n-nodes-renderly.renderly",
+  "nodeVersion": "1.1",
+  "codexVersion": "1.0",
+  "categories": ["Marketing & Content"],
+  "alias": ["video", "render", "mp4", "template", "reel", "social media"],
+  "resources": {
+    "primaryDocumentation": [
+      {
+        "url": "https://github.com/renderly-video/n8n-nodes-renderly#renderly-node"
+      }
+    ],
+    "credentialDocumentation": [
+      {
+        "url": "https://github.com/renderly-video/n8n-nodes-renderly#credentials"
+      }
+    ]
+  }
+}

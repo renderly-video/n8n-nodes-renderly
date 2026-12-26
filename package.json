@@ -1,12 +1,19 @@
 {
   "name": "n8n-nodes-renderly",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "n8n community node for Renderly: create video renders from a template, check render status, and receive webhook events.",
   "license": "MIT",
   "homepage": "https://renderly.video/integrations/n8n",
+  "author": {
+    "name": "Renderly",
+    "email": "support@renderly.video"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/renderly-video/n8n-nodes-renderly.git"
+  },
+  "bugs": {
+    "url": "https://github.com/renderly-video/n8n-nodes-renderly/issues"
   },
   "keywords": [
     "n8n-community-node-package",
@@ -16,36 +23,35 @@
     "rendering",
     "automation"
   ],
+  "scripts": {
+    "build": "n8n-node build",
+    "build:watch": "tsc --watch",
+    "dev": "n8n-node dev",
+    "lint": "n8n-node lint",
+    "lint:fix": "n8n-node lint --fix",
+    "release": "n8n-node release",
+    "prepublishOnly": "n8n-node prerelease"
+  },
+  "files": [
+    "dist"
+  ],
   "n8n": {
     "n8nNodesApiVersion": 1,
+    "strict": true,
     "credentials": [
       "dist/credentials/RenderlyApi.credentials.js"
     ],
     "nodes": [
       "dist/nodes/Renderly/Renderly.node.js",
-      "dist/nodes/Renderly/triggers/RenderlyTrigger.node.js"
+      "dist/nodes/RenderlyTrigger/RenderlyTrigger.node.js"
     ]
   },
-  "main": "dist/index.js",
-  "scripts": {
-    "build": "tsc && node -e \"const f=require(\\\"fs\\\"),s=\\\"nodes/Renderly/renderly.png\\\";for(const d of [\\\"dist/nodes/Renderly\\\",\\\"dist/nodes/Renderly/triggers\\\"])f.copyFileSync(s,d+\\\"/renderly.png\\\")\"",
-    "dev": "tsc --watch",
-    "lint": "eslint . --ext .ts",
-    "prepublishOnly": "npm run build"
-  },
-  "files": [
-    "dist"
-  ],
   "devDependencies": {
-    "n8n-workflow": "^1.0.0",
-    "typescript": "^5.0.0",
-    "@types/node": "^20.0.0"
+    "@n8n/node-cli": "^1.7.4",
+    "eslint": "9.39.4",
+    "typescript": "5.9.3"
   },
   "peerDependencies": {
     "n8n-workflow": "*"
-  },
-  "author": "Renderly <support@renderly.video>",
-  "bugs": {
-    "url": "https://github.com/renderly-video/n8n-nodes-renderly/issues"
   }
 }

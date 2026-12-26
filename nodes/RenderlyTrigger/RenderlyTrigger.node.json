@@ -1,0 +1,19 @@
+{
+  "node": "n8n-nodes-renderly.renderlyTrigger",
+  "nodeVersion": "1.0",
+  "codexVersion": "1.0",
+  "categories": ["Marketing & Content"],
+  "alias": ["video", "render", "webhook"],
+  "resources": {
+    "primaryDocumentation": [
+      {
+        "url": "https://github.com/renderly-video/n8n-nodes-renderly#renderly-trigger-node"
+      }
+    ],
+    "credentialDocumentation": [
+      {
+        "url": "https://github.com/renderly-video/n8n-nodes-renderly#credentials"
+      }
+    ]
+  }
+}

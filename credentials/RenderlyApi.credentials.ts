@@ -1,5 +1,6 @@
 import type {
   IAuthenticateGeneric,
+  Icon,
   ICredentialTestRequest,
   ICredentialType,
   INodeProperties,
@@ -8,7 +9,11 @@ import type {
 export class RenderlyApi implements ICredentialType {
   name = 'renderlyApi';
   displayName = 'Renderly API';
-  documentationUrl = 'https://renderly.video/integrations/n8n';
+  icon: Icon = {
+    light: 'file:../icons/renderly.svg',
+    dark: 'file:../icons/renderly.dark.svg',
+  };
+  documentationUrl = 'https://renderly.video/docs/guide/api-keys';
 
   properties: INodeProperties[] = [
     {
@@ -18,8 +23,8 @@ export class RenderlyApi implements ICredentialType {
       typeOptions: { password: true },
       default: '',
       required: true,
-      description:
-        'Your Renderly API key. Generate one from Settings → API Keys in your Renderly dashboard.',
+      placeholder: 'e.g. rnd_...',
+      description: 'Your Renderly API key. Create one in your Renderly dashboard, under Settings > API Keys.',
     },
   ];
 

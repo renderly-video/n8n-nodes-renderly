@@ -5,14 +5,18 @@ import type {
   IWebhookResponseData,
   IHookFunctions,
 } from 'n8n-workflow';
+import { NodeConnectionTypes } from 'n8n-workflow';
 
-const BASE_URL = 'https://renderly.video/api/v1';
+import { BASE_URL, renderlyApiError } from '../Renderly/GenericFunctions';
 
 export class RenderlyTrigger implements INodeType {
   description: INodeTypeDescription = {
     displayName: 'Renderly Trigger',
     name: 'renderlyTrigger',
-    icon: 'file:renderly.png',
+    icon: {
+      light: 'file:../../icons/renderly.svg',
+      dark: 'file:../../icons/renderly.dark.svg',
+    },
     group: ['trigger'],
     version: 1,
     subtitle: '={{$parameter["event"]}}',
@@ -21,7 +25,7 @@ export class RenderlyTrigger implements INodeType {
       name: 'Renderly Trigger',
     },
     inputs: [],
-    outputs: ['main'],
+    outputs: [NodeConnectionTypes.Main],
     credentials: [
       {
         name: 'renderlyApi',
@@ -38,7 +42,7 @@ export class RenderlyTrigger implements INodeType {
     ],
     properties: [
       {
-        displayName: 'Event',
+        displayName: 'Trigger On',
         name: 'event',
         type: 'options',
         options: [
@@ -55,7 +59,6 @@ export class RenderlyTrigger implements INodeType {
         ],
         default: 'render.completed',
         required: true,
-        description: 'The Renderly event to listen for',
       },
     ],
   };
@@ -68,7 +71,10 @@ export class RenderlyTrigger implements INodeType {
           return false;
         }
 
-        // Verify the webhook still exists on Renderly's side
+        const webhookUrl = this.getNodeWebhookUrl('default');
+        const event = this.getNodeParameter('event') as string;
+
+        // Verify the webhook still exists on Renderly's side, for the same URL and event
         try {
           const response = (await this.helpers.httpRequestWithAuthentication.call(
             this,
@@ -78,10 +84,11 @@ export class RenderlyTrigger implements INodeType {
               url: `${BASE_URL}/webhooks`,
               json: true,
             },
-          )) as { data: { webhooks: Array<{ id: string }> } };
+          )) as { data: { webhooks: Array<{ id: string; url: string; events: string[] }> } };
 
           const exists = response.data.webhooks.some(
-            (w) => w.id === webhookData.webhookId,
+            (w) =>
+              w.id === webhookData.webhookId && w.url === webhookUrl && w.events.includes(event),
           );
 
           if (!exists) {
@@ -90,8 +97,8 @@ export class RenderlyTrigger implements INodeType {
           }
 
           return true;
-        } catch {
-          return false;
+        } catch (error) {
+          throw renderlyApiError(this.getNode(), error);
         }
       },
 
@@ -99,22 +106,26 @@ export class RenderlyTrigger implements INodeType {
         const webhookUrl = this.getNodeWebhookUrl('default') as string;
         const event = this.getNodeParameter('event') as string;
 
-        const response = (await this.helpers.httpRequestWithAuthentication.call(
-          this,
-          'renderlyApi',
-          {
-            method: 'POST',
-            url: `${BASE_URL}/webhooks`,
-            body: {
-              url: webhookUrl,
-              events: [event],
+        try {
+          const response = (await this.helpers.httpRequestWithAuthentication.call(
+            this,
+            'renderlyApi',
+            {
+              method: 'POST',
+              url: `${BASE_URL}/webhooks`,
+              body: {
+                url: webhookUrl,
+                events: [event],
+              },
+              json: true,
             },
-            json: true,
-          },
-        )) as { data: { id: string } };
+          )) as { data: { id: string } };
 
-        const webhookData = this.getWorkflowStaticData('node');
-        webhookData.webhookId = response.data.id;
+          const webhookData = this.getWorkflowStaticData('node');
+          webhookData.webhookId = response.data.id;
+        } catch (error) {
+          throw renderlyApiError(this.getNode(), error);
+        }
         return true;
       },
 
@@ -136,8 +147,16 @@ export class RenderlyTrigger implements INodeType {
               json: true,
             },
           );
-        } catch {
-          // Webhook may have already been deleted — that's fine
+        } catch (error) {
+          const apiError = renderlyApiError(this.getNode(), error);
+          // 404: the webhook is already gone, so there is nothing to remove.
+          if (apiError.httpCode !== '404') {
+            this.logger.error('Could not remove the Renderly webhook', {
+              webhookId: webhookData.webhookId,
+              error: apiError.description ?? apiError.message,
+            });
+            return false;
+          }
         }
 
         delete webhookData.webhookId;
@@ -154,12 +173,11 @@ export class RenderlyTrigger implements INodeType {
         jobId?: string;
         status?: string;
         outputUrl?: string;
+        outputSize?: number;
         errorMessage?: string;
         creditsUsed?: number;
         duration?: number;
         completedAt?: string;
-        failedAt?: string;
-        fileSize?: number;
       };
     };
 
@@ -176,9 +194,10 @@ export class RenderlyTrigger implements INodeType {
           errorMessage: data.errorMessage,
           creditsUsed: data.creditsUsed,
           duration: data.duration,
-          fileSize: data.fileSize,
+          fileSize: data.outputSize,
           completedAt: data.completedAt,
-          failedAt: data.failedAt,
+          // Renderly sends completedAt for both events. For a failed render it is the time of the failure.
+          failedAt: body.event === 'render.failed' ? data.completedAt : undefined,
         }),
       ],
     };

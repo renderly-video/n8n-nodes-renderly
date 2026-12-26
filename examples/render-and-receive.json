@@ -1,0 +1,94 @@
+{
+  "name": "Renderly: render a video and receive it",
+  "nodes": [
+    {
+      "id": "6f0c5b1e-6d0b-4a55-9f0b-0d6b8f0f0a01",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0],
+      "parameters": {}
+    },
+    {
+      "id": "6f0c5b1e-6d0b-4a55-9f0b-0d6b8f0f0a02",
+      "name": "Quote",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [220, 0],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6f0c5b1e-6d0b-4a55-9f0b-0d6b8f0f0a03",
+              "name": "quote",
+              "type": "string",
+              "value": "Well begun is half done."
+            },
+            {
+              "id": "6f0c5b1e-6d0b-4a55-9f0b-0d6b8f0f0a04",
+              "name": "author",
+              "type": "string",
+              "value": "ARISTOTLE"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "6f0c5b1e-6d0b-4a55-9f0b-0d6b8f0f0a05",
+      "name": "Create Render",
+      "type": "n8n-nodes-renderly.renderly",
+      "typeVersion": 1.1,
+      "position": [440, 0],
+      "parameters": {
+        "operation": "createRender",
+        "source": "template",
+        "templateId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "social-card-daily-quote"
+        },
+        "replacements": "={\n  \"the_line\": {{ JSON.stringify($json.quote) }},\n  \"attribution\": {{ JSON.stringify($json.author) }}\n}",
+        "additionalOptions": {}
+      }
+    },
+    {
+      "id": "6f0c5b1e-6d0b-4a55-9f0b-0d6b8f0f0a06",
+      "name": "Renderly Trigger",
+      "type": "n8n-nodes-renderly.renderlyTrigger",
+      "typeVersion": 1,
+      "position": [0, 240],
+      "webhookId": "6f0c5b1e-6d0b-4a55-9f0b-0d6b8f0f0a07",
+      "parameters": {
+        "event": "render.completed"
+      }
+    },
+    {
+      "id": "6f0c5b1e-6d0b-4a55-9f0b-0d6b8f0f0a08",
+      "name": "Video",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [220, 240],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6f0c5b1e-6d0b-4a55-9f0b-0d6b8f0f0a09",
+              "name": "videoUrl",
+              "type": "string",
+              "value": "={{ $json.outputUrl }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Start": { "main": [[{ "node": "Quote", "type": "main", "index": 0 }]] },
+    "Quote": { "main": [[{ "node": "Create Render", "type": "main", "index": 0 }]] },
+    "Renderly Trigger": { "main": [[{ "node": "Video", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}
